@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stroburry IA - Asistente Inteligente Avanzado</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+</head>
+<body class="dark-mode">
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🍓</span>
+                <span class="logo-text">Stroburry IA</span>
+            </div>
+        </div>
+
+        <!-- Search Topics -->
+        <div class="search-topics">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Buscar temas..." id="searchTopics">
+        </div>
+
+        <!-- Specialty Tabs -->
+        <div class="specialty-tabs">
+            <button class="specialty-tab active" data-specialty="general">
+                <i class="fas fa-comments"></i>
+                <span data-i18n="general">General Chat</span>
+            </button>
+            <button class="specialty-tab" data-specialty="science">
+                <i class="fas fa-flask"></i>
+                <span data-i18n="science">Ciencia</span>
+            </button>
+            <button class="specialty-tab" data-specialty="math">
+                <i class="fas fa-calculator"></i>
+                <span data-i18n="math">Matemáticas</span>
+            </button>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="settings-section">
+            <!-- Mode Selector -->
+            <div class="setting-group">
+                <label>
+                    <i class="fas fa-globe"></i>
+                    <span data-i18n="mode">Modo</span>
+                </label>
+                <select id="modeSelect" class="setting-select">
+                    <option value="internet" data-i18n-option="internet">INTERNET (Wikipedia/Weather/Time)</option>
+                    <option value="offline" data-i18n-option="offline">Offline + Internet Mode</option>
+                </select>
+            </div>
+
+            <!-- Language Selector -->
+            <div class="setting-group">
+                <label>
+                    <i class="fas fa-language"></i>
+                    <span data-i18n="language">Idioma</span>
+                </label>
+                <select id="languageSelect" class="setting-select">
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                    <option value="fr">Français</option>
+                    <option value="de">Deutsch</option>
+                    <option value="ko">한국어</option>
+                </select>
+            </div>
+            
+            <!-- API Test Button -->
+            <div class="setting-group" style="margin-top: 20px;">
+                <button id="testApiBtn" class="test-api-btn">
+                    <i class="fas fa-vial"></i>
+                    <span>🧪 Probar Claude API</span>
+                </button>
+                <div id="apiTestResult"></div>
+            </div>
+
+            <!-- Admin Section -->
+            <div class="admin-section">
+                <div class="admin-header">
+                    <i class="fas fa-lock"></i>
+                    <span data-i18n="admin">Admin</span>
+                </div>
+                <input type="password" id="adminCode" class="admin-input" placeholder="Enter admin code..." data-i18n-placeholder="adminCode">
+                <button id="activateAdmin" class="admin-btn" data-i18n="activateAdmin">Activate Admin</button>
+                
+                <!-- Admin Panel (Hidden by default) -->
+                <div id="adminPanel" class="admin-panel" style="display: none;">
+                    <div class="admin-status">
+                        <i class="fas fa-check-circle"></i>
+                        <span data-i18n="adminActive">¡Modo admin activado!</span>
+                    </div>
+
+                    <button id="deactivateAdmin" class="admin-btn danger" data-i18n="deactivateAdmin">Desactivar Admin</button>
+                    
+                    <!-- Teach Stroburry Section -->
+                    <div class="admin-feature">
+                        <div class="feature-header">
+                            <i class="fas fa-brain"></i>
+                            <span data-i18n="teachStroburry">Teach Stroburry</span>
+                        </div>
+                        <input type="text" id="teachQuestion" class="admin-input" placeholder="Question (example: capital of mexico)" data-i18n-placeholder="teachQuestion">
+                        <input type="text" id="teachAnswer" class="admin-input" placeholder="Answer (example: Mexico City)" data-i18n-placeholder="teachAnswer">
+                        <button id="teachBtn" class="feature-btn" data-i18n="teach">Teach</button>
+                    </div>
+
+                    <!-- Block Words Section -->
+                    <div class="admin-feature">
+                        <div class="feature-header">
+                            <i class="fas fa-ban"></i>
+                            <span data-i18n="blockWords">Block Words</span>
+                        </div>
+                        <input type="text" id="blockWordInput" class="admin-input" placeholder="Add blocked word..." data-i18n-placeholder="blockWord">
+                        <div class="feature-actions">
+                            <button id="addBlockBtn" class="feature-btn" data-i18n="add">Add</button>
+                            <button id="viewBlockBtn" class="feature-btn secondary" data-i18n="viewBlocked">View Blocked</button>
+                            <button id="clearBlockBtn" class="feature-btn danger" data-i18n="clearBlocked">Clear Blocked</button>
+                        </div>
+                        <div id="blockedWordsList" class="blocked-list"></div>
+                    </div>
+
+                    <!-- Memory Management -->
+                    <div class="admin-feature">
+                        <div class="feature-header">
+                            <i class="fas fa-database"></i>
+                            <span data-i18n="memory">Memory</span>
+                        </div>
+                        <div class="feature-actions">
+                            <button id="saveMemoryBtn" class="feature-btn" data-i18n="saveMemory">Save Memory</button>
+                            <button id="clearMemoryBtn" class="feature-btn danger" data-i18n="clearMemory">Clear Memory</button>
+                            <button id="exportMemoryBtn" class="feature-btn" data-i18n="exportMemory">Export Memory</button>
+                            <button id="importMemoryBtn" class="feature-btn" data-i18n="importMemory">Import Memory</button>
+                        </div>
+                    </div>
+
+                    <!-- Unknown Questions Module -->
+                    <div class="admin-feature">
+                        <div class="feature-header">
+                            <i class="fas fa-question-circle"></i>
+                            <span data-i18n="unknownQuestions">Preguntas Sin Respuesta</span>
+                        </div>
+                        <div class="feature-actions">
+                            <button id="viewUnknownBtn" class="feature-btn" data-i18n="viewUnknown">Ver Preguntas</button>
+                            <button id="clearUnknownBtn" class="feature-btn danger" data-i18n="clearUnknown">Limpiar Lista</button>
+                        </div>
+                        <div id="unknownQuestionsList" class="unknown-list" style="margin-top: 10px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="darkModeBtn" class="action-btn">
+                    <i class="fas fa-moon"></i>
+                    <span data-i18n="darkMode">Dark Mode</span>
+                </button>
+                <button id="clearChatBtn" class="action-btn">
+                    <i class="fas fa-broom"></i>
+                    <span data-i18n="clearChat">Clear Chat</span>
+                </button>
+                <button id="downloadChatBtn" class="action-btn">
+                    <i class="fas fa-download"></i>
+                    <span data-i18n="downloadChat">Download Chat</span>
+                </button>
+            </div>
+
+            <!-- Footer Info -->
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text" id="statusText">Stroburry IA (Offline + Internet Mode)</span>
+                </div>
+                <div class="footer-note">No API key required (uses Wikipedia public if allowed)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="main-content">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="chat-title">
+                    <span class="title-icon">🍓</span>
+                    <span class="title-text" id="chatTitle">General Chat</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="status-badge" id="statusBadge">
+                    <span data-i18n="ready">Ready</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages">
+            <div class="welcome-message">
+                <div class="welcome-icon">🍓</div>
+                <h2 data-i18n="welcomeTitle">¡Bienvenido a Stroburry IA!</h2>
+                <p data-i18n="welcomeMessage">Tu asistente inteligente con calculadora científica, 100 fórmulas, Wikipedia, clima, noticias, y mucho más.</p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-calculator"></i>
+                        <span data-i18n="calcFeature">Calculadora Científica</span>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-flask"></i>
+                        <span data-i18n="formulasFeature">100 Fórmulas</span>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-wikipedia-w"></i>
+                        <span data-i18n="wikipediaFeature">Wikipedia</span>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-language"></i>
+                        <span data-i18n="multiLang">5 Idiomas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <div class="chat-input-container">
+            <div class="input-wrapper">
+                <textarea 
+                    id="chatInput" 
+                    class="chat-input" 
+                    placeholder="Type your message..." 
+                    data-i18n-placeholder="inputPlaceholder"
+                    rows="1"
+                ></textarea>
+                <button id="sendBtn" class="send-btn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="input-hints">
+                <span class="hint" data-i18n="hint1">Ej: "clima en París", "chiste", "Bitcoin", "noticias"</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p data-i18n="loading">Procesando...</p>
+    </div>
+
+    <!-- Floating Calculator Button -->
+    <button id="calcFloatingBtn" class="calc-floating-btn" title="Calculadora Científica">
+        <i class="fas fa-calculator"></i>
+    </button>
+
+    <!-- Floating Translate Button -->
+    <button id="translateFloatingBtn" class="translate-floating-btn" title="Traductor">
+        <i class="fas fa-language"></i>
+    </button>
+
+    <!-- Floating Globe Button -->
+    <button id="globeFloatingBtn" class="globe-floating-btn" title="Globo 3D">
+        <i class="fas fa-globe-americas"></i>
+    </button>
+
+    <!-- Scientific Calculator Modal -->
+    <div id="calcModal" class="calc-modal">
+        <div class="calc-container">
+            <div class="calc-header">
+                <div class="calc-title">
+                    <i class="fas fa-calculator"></i>
+                    <span>Calculadora Científica</span>
+                </div>
+                <button id="closeCalc" class="calc-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="calc-display" id="calcDisplay">0</div>
+            
+            <div class="calc-buttons">
+                <!-- Row 1 -->
+                <button class="calc-btn calc-fn" onclick="calcFunction('deg')">Deg</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('rad')">Rad</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('factorial')">x!</button>
+                <button class="calc-btn calc-op" onclick="calcInput('(')">(</button>
+                <button class="calc-btn calc-op" onclick="calcInput(')')">)</button>
+                <button class="calc-btn calc-op" onclick="calcInput('%')">%</button>
+                <button class="calc-btn calc-clear" onclick="calcClear()">AC</button>
+                
+                <!-- Row 2 -->
+                <button class="calc-btn calc-fn" onclick="calcFunction('inv')">Inv</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('sin')">sin</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('ln')">ln</button>
+                <button class="calc-btn calc-num" onclick="calcInput('7')">7</button>
+                <button class="calc-btn calc-num" onclick="calcInput('8')">8</button>
+                <button class="calc-btn calc-num" onclick="calcInput('9')">9</button>
+                <button class="calc-btn calc-op" onclick="calcInput('÷')">÷</button>
+                
+                <!-- Row 3 -->
+                <button class="calc-btn calc-fn" onclick="calcFunction('π')">π</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('cos')">cos</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('log')">log</button>
+                <button class="calc-btn calc-num" onclick="calcInput('4')">4</button>
+                <button class="calc-btn calc-num" onclick="calcInput('5')">5</button>
+                <button class="calc-btn calc-num" onclick="calcInput('6')">6</button>
+                <button class="calc-btn calc-op" onclick="calcInput('×')">×</button>
+                
+                <!-- Row 4 -->
+                <button class="calc-btn calc-fn" onclick="calcFunction('e')">e</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('tan')">tan</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('sqrt')">√</button>
+                <button class="calc-btn calc-num" onclick="calcInput('1')">1</button>
+                <button class="calc-btn calc-num" onclick="calcInput('2')">2</button>
+                <button class="calc-btn calc-num" onclick="calcInput('3')">3</button>
+                <button class="calc-btn calc-op" onclick="calcInput('-')">−</button>
+                
+                <!-- Row 5 -->
+                <button class="calc-btn calc-fn" onclick="calcFunction('ans')">Ans</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('exp')">EXP</button>
+                <button class="calc-btn calc-fn" onclick="calcFunction('pow')">x^y</button>
+                <button class="calc-btn calc-num" onclick="calcInput('0')">0</button>
+                <button class="calc-btn calc-num" onclick="calcInput('.')">.</button>
+                <button class="calc-btn calc-equals" onclick="calcEquals()">=</button>
+                <button class="calc-btn calc-op" onclick="calcInput('+')">+</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translator Modal -->
+    <div id="translateModal" class="calc-modal">
+        <div class="calc-container" style="max-width: 600px;">
+            <div class="calc-header">
+                <div class="calc-title">
+                    <i class="fas fa-language"></i>
+                    <span>Traductor</span>
+                </div>
+                <button id="closeTranslate" class="calc-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="translate-container">
+                <div class="translate-lang-selector">
+                    <select id="translateFrom" class="translate-select">
+                        <option value="auto">Detectar idioma</option>
+                        <option value="es">Español</option>
+                        <option value="en">English</option>
+                        <option value="fr">Français</option>
+                        <option value="de">Deutsch</option>
+                        <option value="ko">한국어</option>
+                        <option value="ja">日本語</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="ru">Русский</option>
+                        <option value="zh">中文</option>
+                    </select>
+                    <button class="swap-btn" onclick="swapLanguages()">
+                        <i class="fas fa-exchange-alt"></i>
+                    </button>
+                    <select id="translateTo" class="translate-select">
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="fr">Français</option>
+                        <option value="de">Deutsch</option>
+                        <option value="ko">한국어</option>
+                        <option value="ja">日本語</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="ru">Русский</option>
+                        <option value="zh">中文</option>
+                    </select>
+                </div>
+                
+                <div class="translate-boxes">
+                    <div class="translate-box">
+                        <label>Texto original</label>
+                        <textarea id="translateInput" placeholder="Escribe o pega el texto aquí..."></textarea>
+                    </div>
+                    <div class="translate-box">
+                        <label>Traducción</label>
+                        <textarea id="translateOutput" placeholder="La traducción aparecerá aquí..." readonly></textarea>
+                    </div>
+                </div>
+                
+                <button class="translate-btn" onclick="translateText()">
+                    <i class="fas fa-language"></i> Traducir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3D Globe Modal -->
+    <div id="globeModal" class="calc-modal">
+        <div class="globe-container">
+            <div class="calc-header">
+                <div class="calc-title">
+                    <i class="fas fa-globe-americas"></i>
+                    <span>Globo Terráqueo 3D</span>
+                </div>
+                <button id="closeGlobe" class="calc-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Search bar inside globe -->
+            <div class="globe-search-bar">
+                <div class="globe-search-input-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="globeSearchInput" placeholder="Buscar país..." autocomplete="off"/>
+                    <button id="globeSearchBtn"><i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div id="globeSearchResults" class="globe-search-dropdown"></div>
+            </div>
+
+            <div class="globe-main-area">
+                <div class="globe-canvas-container">
+                    <canvas id="globeCanvas"></canvas>
+                </div>
+                
+                <!-- Country info panel (like Google Maps) -->
+                <div id="countryInfoPanel" class="country-info-panel" style="display:none">
+                    <button class="close-panel-btn" onclick="document.getElementById('countryInfoPanel').style.display='none'">✕</button>
+                    <div id="countryInfoContent"></div>
+                </div>
+            </div>
+            
+            <div class="globe-controls">
+                <div class="globe-info">
+                    <div id="locationInfo" class="info-item">
+                        <i class="fas fa-globe"></i>
+                        <span>Arrastra para rotar • Scroll para zoom • Hover para ver países</span>
+                    </div>
+                </div>
+                <div class="globe-buttons">
+                    <button class="globe-btn" onclick="resetGlobeView()">
+                        <i class="fas fa-undo"></i> Resetear
+                    </button>
+                    <button class="globe-btn" onclick="toggleGlobeRotation()">
+                        <i class="fas fa-sync-alt"></i> <span id="rotateText">Auto-rotar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
